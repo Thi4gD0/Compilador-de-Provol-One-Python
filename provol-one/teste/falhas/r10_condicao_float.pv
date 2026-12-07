@@ -1,0 +1,7 @@
+ENTRADA float saldo
+SAIDA inteiro meses
+ENQUANTO saldo FACA
+  saldo = saldo - 10.0
+  INC(meses)
+FIM
+FIM

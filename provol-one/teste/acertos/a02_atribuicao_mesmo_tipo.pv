@@ -1,0 +1,8 @@
+# Atribuicoes entre tipos iguais: inteiro <- inteiro, float <- float, string <- string
+ENTRADA inteiro a float b string c
+SAIDA inteiro x float y string z
+x = a
+y = b
+z = c
+x = x + 1
+FIM

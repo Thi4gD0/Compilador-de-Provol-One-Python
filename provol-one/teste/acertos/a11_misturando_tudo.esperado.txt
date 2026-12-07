@@ -1,0 +1,3 @@
+total = 161.0510000000001
+msg = Ola Ana, total alto: 161
+cont = 5

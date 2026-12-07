@@ -1,0 +1,4 @@
+Linha 3, coluna 1: erro de tipo na atribuicao 's = x + 1'.
+Variavel 's': string.
+Expressao 'x + 1': float.
+Regra violada: atribuicao de float para string nao permitida; use string(...) para converter.

@@ -1,0 +1,7 @@
+# Unica conversao implicita: inteiro vira float (alargamento, sem perda)
+ENTRADA inteiro n
+SAIDA float f float media float misto
+f = n               # float <- inteiro: aceito, vira 7.0
+media = (n + 2) / 2.0   # inteiro com float na mesma conta: resultado float
+misto = n * 0.5
+FIM

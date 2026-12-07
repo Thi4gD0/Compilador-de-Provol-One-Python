@@ -1,0 +1,11 @@
+# Precedencia, associatividade, menos unario e divisao
+ENTRADA inteiro a
+SAIDA inteiro p1 inteiro p2 inteiro p3 inteiro d1 inteiro d2 float d3 inteiro u
+p1 = 2 + 3 * 4          # 14
+p2 = (2 + 3) * 4        # 20
+p3 = 10 - 3 - 2         # 5 (associativo a esquerda)
+d1 = 7 / 2              # 3  (inteiro / inteiro = divisao inteira)
+d2 = -7 / 2             # -3 (trunca em direcao a zero, como em C)
+d3 = 7 / 2.0            # 3.5 (com float a divisao e real)
+u = -a * 2 + 100        # (-a) * 2 + 100
+FIM

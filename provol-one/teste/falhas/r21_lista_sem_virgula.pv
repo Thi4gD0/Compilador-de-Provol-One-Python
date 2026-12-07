@@ -1,0 +1,6 @@
+# Na gramatica original as variaveis eram separadas por espaco.
+# Isso gera conflito (SAIDA Z  Z = Y), entao a lista exige virgula.
+ENTRADA X Y
+SAIDA Z
+Z = Y
+FIM

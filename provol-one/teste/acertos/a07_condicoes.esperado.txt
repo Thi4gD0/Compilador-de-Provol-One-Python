@@ -1,0 +1,3 @@
+voltas = 3
+classe = media
+flag = 1

@@ -1,0 +1,18 @@
+# Mistura declaracoes dos tres tipos, promocao, FACA, SE/SENAO com E/NAO,
+# conversoes explicitas, divisao inteira e ENQUANTO com inteiro
+ENTRADA inteiro n float taxa string nome
+SAIDA float total string msg inteiro cont
+VARIAVEIS inteiro i
+total = 100            # inteiro promovido para float
+FACA
+  total = total * (1.0 + taxa)
+  INC(cont)
+n VEZES
+SE total > 150.0 E NAO nome == "" ENTAO
+  msg = "Ola " + nome + ", total alto: " + string(inteiro(total))
+SENAO
+  msg = "baixo"
+FIM
+i = 7 / 2              # divisao inteira -> 3
+ENQUANTO i FACA i = i - 1 FIM
+FIM

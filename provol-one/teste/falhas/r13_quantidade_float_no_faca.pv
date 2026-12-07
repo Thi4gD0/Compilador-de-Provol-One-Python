@@ -1,0 +1,4 @@
+ENTRADA float vezes
+SAIDA inteiro c
+FACA INC(c) vezes VEZES
+FIM

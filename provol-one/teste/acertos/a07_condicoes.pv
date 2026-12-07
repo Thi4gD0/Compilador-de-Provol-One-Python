@@ -1,0 +1,16 @@
+# Condicoes: comparacoes, inteiro (verdadeiro se diferente de 0) e E/OU/NAO
+ENTRADA inteiro x float t
+SAIDA inteiro voltas string classe inteiro flag
+VARIAVEIS inteiro k
+k = x
+ENQUANTO k FACA          # inteiro como condicao: repete enquanto k != 0
+  INC(voltas)
+  k = k - 1
+FIM
+SE t >= 0.5 E x > 2 ENTAO
+  classe = "alta"
+SENAO
+  SE NAO t > 0.1 OU x == 0 ENTAO classe = "baixa" SENAO classe = "media" FIM
+FIM
+SE NAO k ENTAO flag = 1 FIM   # NAO aplicado a inteiro: k == 0
+FIM

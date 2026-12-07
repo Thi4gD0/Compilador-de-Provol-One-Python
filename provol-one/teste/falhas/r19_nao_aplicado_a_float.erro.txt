@@ -1,0 +1,4 @@
+Linha 3, coluna 4: erro de tipo na expressao 'NAO taxa'.
+Operador 'NAO': operando float.
+Esperado: condicao (comparacao ou inteiro).
+Regra violada: float nao e aceito como condicao, pois testar igualdade com zero em ponto flutuante e impreciso; use uma comparacao, ex.: x > 0.0.

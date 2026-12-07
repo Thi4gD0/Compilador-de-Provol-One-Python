@@ -1,0 +1,4 @@
+Linha 3, coluna 4: erro de tipo na expressao 'cep == 22451'.
+Operador '==': operando esquerdo string, operando direito inteiro.
+Esperado: dois numeros ou duas strings.
+Regra violada: nao e possivel comparar string com inteiro.

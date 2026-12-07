@@ -1,0 +1,4 @@
+ENTRADA string texto
+SAIDA inteiro n
+n = inteiro(texto)
+FIM

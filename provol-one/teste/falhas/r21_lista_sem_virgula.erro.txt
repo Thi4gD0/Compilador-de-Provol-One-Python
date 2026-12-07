@@ -1,0 +1,1 @@
+Linha 3, coluna 11: erro sintatico: token inesperado 'Y' (as variaveis de uma lista devem ser separadas por virgula).

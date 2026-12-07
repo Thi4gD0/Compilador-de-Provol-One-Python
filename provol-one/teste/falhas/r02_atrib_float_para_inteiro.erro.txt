@@ -1,0 +1,4 @@
+Linha 3, coluna 1: erro de tipo na atribuicao 'total = preco * 2'.
+Variavel 'total': inteiro.
+Expressao 'preco * 2': float.
+Regra violada: atribuicao de float para inteiro nao permitida, pois perderia a parte decimal; use inteiro(...) para truncar de forma explicita.

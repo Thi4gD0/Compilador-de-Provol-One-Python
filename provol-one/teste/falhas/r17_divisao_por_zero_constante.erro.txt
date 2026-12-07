@@ -1,0 +1,3 @@
+Linha 3, coluna 5: divisao por zero na expressao 'x / 0'.
+Divisor: a constante 0.
+Regra violada: o divisor nao pode ser a constante zero.

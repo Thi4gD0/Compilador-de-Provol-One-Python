@@ -1,0 +1,4 @@
+Linha 8, coluna 5: erro de tipo na atribuicao 'idade = nome'.
+Variavel 'idade': inteiro.
+Expressao 'nome': string.
+Regra violada: atribuicao de string para inteiro nao permitida.

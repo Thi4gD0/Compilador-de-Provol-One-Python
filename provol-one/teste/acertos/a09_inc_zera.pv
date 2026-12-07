@@ -1,0 +1,11 @@
+# INC vale para inteiro e float; ZERA vale para os tres tipos
+ENTRADA inteiro i float f string s
+SAIDA inteiro ri float rf string rs
+ri = i
+rf = f
+rs = s
+INC(ri)
+INC(rf)          # float + 1
+ZERA(rs)         # string vira ""
+rs = rs + "zerada"
+FIM

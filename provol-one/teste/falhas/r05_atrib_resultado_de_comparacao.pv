@@ -1,0 +1,4 @@
+ENTRADA inteiro a, b
+SAIDA inteiro maior
+maior = a > b
+FIM

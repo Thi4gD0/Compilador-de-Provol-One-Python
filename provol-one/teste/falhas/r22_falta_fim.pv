@@ -1,0 +1,6 @@
+ENTRADA inteiro x
+SAIDA inteiro y
+ENQUANTO x FACA
+  INC(y)
+  x = x - 1
+FIM

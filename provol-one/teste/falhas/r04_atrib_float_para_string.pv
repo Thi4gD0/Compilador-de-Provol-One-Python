@@ -1,0 +1,4 @@
+ENTRADA float x
+SAIDA string s
+s = x + 1
+FIM

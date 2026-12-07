@@ -1,0 +1,4 @@
+ENTRADA string nome
+SAIDA inteiro tem
+SE nome ENTAO tem = 1 FIM
+FIM

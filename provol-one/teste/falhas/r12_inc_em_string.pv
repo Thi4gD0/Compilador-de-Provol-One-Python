@@ -1,0 +1,5 @@
+ENTRADA string codigo
+SAIDA string novo
+novo = codigo
+INC(novo)
+FIM

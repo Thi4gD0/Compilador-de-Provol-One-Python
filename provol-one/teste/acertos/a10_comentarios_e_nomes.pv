@@ -1,0 +1,7 @@
+# Comentarios e nomes parecidos com palavras reservadas
+ENTRADA inteiro se, Se
+SAIDA inteiro total
+VARIAVEIS string texto
+texto = "texto com # dentro"   # o # dentro da string nao e comentario
+total = se + Se                # so SE (maiusculo) e palavra reservada
+FIM

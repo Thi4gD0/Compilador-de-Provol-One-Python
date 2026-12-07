@@ -1,0 +1,4 @@
+ENTRADA string s
+SAIDA string r
+r = -s
+FIM

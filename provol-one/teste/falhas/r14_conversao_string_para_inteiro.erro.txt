@@ -1,0 +1,4 @@
+Linha 3, coluna 5: erro de tipo na conversao 'inteiro(texto)'.
+Argumento: string.
+Esperado: inteiro ou float.
+Regra violada: conversao de string para inteiro nao permitida, pois o texto pode nao representar um numero.

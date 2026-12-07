@@ -1,0 +1,9 @@
+# Exemplo do enunciado, sem nenhuma mudanca alem do FIM final do programa
+# (que a gramatica exige). Com X = 0 o ENQUANTO nao executa.
+Program ENTRADA X, Y
+SAIDA Z
+Z=Y
+ENQUANTO X FACA
+INC(Z)
+FIM
+FIM

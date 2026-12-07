@@ -1,0 +1,4 @@
+ENTRADA inteiro x
+SAIDA inteiro y
+SE 0 < x < 10 ENTAO y = 1 FIM
+FIM

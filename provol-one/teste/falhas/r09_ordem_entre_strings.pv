@@ -1,0 +1,4 @@
+ENTRADA string a, b
+SAIDA inteiro r
+SE a < b ENTAO r = 1 FIM
+FIM

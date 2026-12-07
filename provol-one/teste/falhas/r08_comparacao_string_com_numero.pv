@@ -1,0 +1,4 @@
+ENTRADA string cep
+SAIDA inteiro ok
+SE cep == 22451 ENTAO ok = 1 FIM
+FIM

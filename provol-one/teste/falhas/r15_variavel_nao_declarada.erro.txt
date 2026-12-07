@@ -1,0 +1,2 @@
+Linha 3, coluna 9: variavel 'desconto' nao declarada.
+Regra violada: toda variavel deve ser declarada em ENTRADA, SAIDA ou VARIAVEIS antes de ser usada.

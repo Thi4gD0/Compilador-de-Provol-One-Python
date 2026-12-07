@@ -1,0 +1,1 @@
+Linha 6: erro sintatico: o arquivo terminou antes da hora, falta fechar o programa ou algum bloco com FIM.

@@ -1,0 +1,8 @@
+# Conversoes explicitas: inteiro(), float() e string()
+ENTRADA float preco
+SAIDA inteiro reais inteiro negativo float dobro string texto
+reais = inteiro(preco)          # trunca: 9.99 -> 9
+negativo = inteiro(0.0 - preco) # trunca em direcao a zero: -9.99 -> -9
+dobro = float(2) * preco
+texto = "R$ " + string(reais) + " (" + string(preco) + ")"
+FIM

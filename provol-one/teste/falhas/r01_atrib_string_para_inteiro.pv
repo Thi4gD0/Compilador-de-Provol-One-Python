@@ -1,0 +1,10 @@
+ENTRADA string nome
+SAIDA inteiro idade
+VARIAVEIS inteiro anos
+# Caso do enunciado: atribuir string a inteiro e proibido
+anos = 20
+SE anos > 18 ENTAO
+  anos = anos + 1
+    idade = nome
+FIM
+FIM

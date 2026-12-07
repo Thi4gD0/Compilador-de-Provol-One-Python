@@ -1,0 +1,4 @@
+reais = 9
+negativo = -9
+dobro = 19.98
+texto = R$ 9 (9.99)

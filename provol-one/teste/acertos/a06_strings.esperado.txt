@@ -1,0 +1,3 @@
+saudacao = Ola, Ana!
+igual = 1
+vazio = 0

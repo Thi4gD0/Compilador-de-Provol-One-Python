@@ -1,0 +1,14 @@
+# Repeticao definida: FACA cmds X VEZES
+ENTRADA inteiro n
+SAIDA inteiro total inteiro externo
+FACA
+  INC(total)
+  n = n + 100        # mudar n aqui dentro nao muda a quantidade (lida uma vez)
+n VEZES
+FACA
+  FACA INC(externo) 3 VEZES
+2 VEZES              # repeticao aninhada: 2 * 3 = 6
+FACA INC(total) 0 VEZES        # zero repeticoes
+FACA INC(total) (-2) VEZES     # quantidade negativa: zero repeticoes
+FACA INC(total) inteiro(2.9) VEZES  # conversao explicita: 2
+FIM

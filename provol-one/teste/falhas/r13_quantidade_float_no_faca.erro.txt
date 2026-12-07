@@ -1,0 +1,4 @@
+Linha 3, coluna 13: erro de tipo na quantidade de repeticoes do FACA 'vezes'.
+Tipo encontrado: float.
+Esperado: inteiro.
+Regra violada: a quantidade de repeticoes deve ser inteira; use inteiro(...) para truncar de forma explicita.

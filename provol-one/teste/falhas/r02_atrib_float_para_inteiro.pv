@@ -1,0 +1,4 @@
+ENTRADA float preco
+SAIDA inteiro total
+total = preco * 2
+FIM

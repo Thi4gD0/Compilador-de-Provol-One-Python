@@ -1,0 +1,21 @@
+Linha 4, coluna 1: erro de tipo na atribuicao 'x = b'.
+Variavel 'x': inteiro.
+Expressao 'b': float.
+Regra violada: atribuicao de float para inteiro nao permitida, pois perderia a parte decimal; use inteiro(...) para truncar de forma explicita.
+
+Linha 5, coluna 1: erro de tipo na atribuicao 'x = c'.
+Variavel 'x': inteiro.
+Expressao 'c': string.
+Regra violada: atribuicao de string para inteiro nao permitida.
+
+Linha 6, coluna 5: erro de tipo na expressao 'a + c'.
+Operador '+': operando esquerdo inteiro, operando direito string.
+Esperado: dois numeros (inteiro ou float) ou duas strings.
+Regra violada: nao ha conversao implicita entre string e inteiro; use string(...) para concatenar um numero.
+
+Linha 7, coluna 1: erro de tipo no comando 'INC(c)'.
+Variavel 'c': string.
+Esperado: inteiro ou float.
+Regra violada: INC so pode ser aplicado a variaveis numericas.
+
+4 erros encontrados.

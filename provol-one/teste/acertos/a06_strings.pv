@@ -1,0 +1,7 @@
+# Strings: concatenacao com + e comparacao com == e !=
+ENTRADA string nome
+SAIDA string saudacao inteiro igual inteiro vazio
+saudacao = "Ola, " + nome + "!"
+SE nome == "Ana" ENTAO igual = 1 SENAO igual = 0 FIM
+SE nome != "" ENTAO vazio = 0 SENAO vazio = 1 FIM
+FIM

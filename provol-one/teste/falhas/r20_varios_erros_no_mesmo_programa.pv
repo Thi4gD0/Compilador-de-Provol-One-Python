@@ -1,0 +1,8 @@
+# O compilador mostra todos os erros semanticos de uma vez
+ENTRADA inteiro a float b string c
+SAIDA inteiro x
+x = b
+x = c
+x = a + c
+INC(c)
+FIM

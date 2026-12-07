@@ -1,0 +1,4 @@
+Linha 3, coluna 10: erro de tipo na condicao do ENQUANTO 'saldo'.
+Tipo encontrado: float.
+Esperado: comparacao ou inteiro (inteiro e verdadeiro quando diferente de 0).
+Regra violada: float nao e aceito como condicao, pois testar igualdade com zero em ponto flutuante e impreciso; use uma comparacao, ex.: x > 0.0.

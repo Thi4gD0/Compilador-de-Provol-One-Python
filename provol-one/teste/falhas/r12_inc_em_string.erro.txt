@@ -1,0 +1,4 @@
+Linha 4, coluna 1: erro de tipo no comando 'INC(novo)'.
+Variavel 'novo': string.
+Esperado: inteiro ou float.
+Regra violada: INC so pode ser aplicado a variaveis numericas.

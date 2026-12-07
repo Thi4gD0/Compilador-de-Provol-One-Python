@@ -1,0 +1,2 @@
+Linha 3, coluna 15: o nome 'print' nao pode ser usado como variavel.
+Regra violada: as palavras do Python e os nomes int, float, str, print, range, sys e _ sao usados pelo codigo gerado.

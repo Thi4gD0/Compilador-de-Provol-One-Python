@@ -1,0 +1,1 @@
+Linha 3, coluna 5: erro lexico: string nao fechada (faltam as aspas finais na mesma linha).

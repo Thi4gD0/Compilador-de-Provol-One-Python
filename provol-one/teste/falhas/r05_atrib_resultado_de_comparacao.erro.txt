@@ -1,0 +1,4 @@
+Linha 3, coluna 1: erro de tipo na atribuicao 'maior = a > b'.
+Variavel 'maior': inteiro.
+Expressao 'a > b': logico (resultado de comparacao).
+Regra violada: o resultado de uma comparacao so pode ser usado como condicao (SE, ENQUANTO, E, OU, NAO).

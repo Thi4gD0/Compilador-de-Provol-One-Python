@@ -1,0 +1,4 @@
+ENTRADA float taxa
+SAIDA inteiro isento
+SE NAO taxa ENTAO isento = 1 FIM
+FIM

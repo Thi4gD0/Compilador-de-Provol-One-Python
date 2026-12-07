@@ -1,0 +1,4 @@
+Linha 3, coluna 4: erro de tipo na condicao do SE 'nome'.
+Tipo encontrado: string.
+Esperado: comparacao ou inteiro (inteiro e verdadeiro quando diferente de 0).
+Regra violada: string nao e aceita como condicao; use uma comparacao, ex.: s != "".

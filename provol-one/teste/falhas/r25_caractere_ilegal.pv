@@ -1,0 +1,4 @@
+ENTRADA inteiro x
+SAIDA inteiro y
+y = x % 2
+FIM

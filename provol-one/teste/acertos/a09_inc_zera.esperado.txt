@@ -1,0 +1,3 @@
+ri = 2
+rf = 2.5
+rs = zerada

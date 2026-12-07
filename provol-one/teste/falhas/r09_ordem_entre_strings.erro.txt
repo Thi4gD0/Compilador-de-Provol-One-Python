@@ -1,0 +1,4 @@
+Linha 3, coluna 4: erro de tipo na expressao 'a < b'.
+Operador '<': operando esquerdo string, operando direito string.
+Esperado: '==' ou '!=' para strings.
+Regra violada: strings so podem ser comparadas por igualdade (== e !=).

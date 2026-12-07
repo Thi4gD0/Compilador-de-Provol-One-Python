@@ -1,0 +1,3 @@
+Linha 2, coluna 13: variavel 'x' declarada mais de uma vez.
+Primeira declaracao: linha 1, coluna 17, em ENTRADA, como inteiro.
+Regra violada: cada variavel deve ser declarada uma unica vez.

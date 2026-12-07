@@ -1,0 +1,4 @@
+Linha 3, coluna 5: erro de tipo na expressao '-s'.
+Operando: string.
+Esperado: inteiro ou float.
+Regra violada: o menos unario nao e definido para string.

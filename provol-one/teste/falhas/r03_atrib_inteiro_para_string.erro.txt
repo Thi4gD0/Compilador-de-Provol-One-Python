@@ -1,0 +1,4 @@
+Linha 3, coluna 1: erro de tipo na atribuicao 'texto = n'.
+Variavel 'texto': string.
+Expressao 'n': inteiro.
+Regra violada: atribuicao de inteiro para string nao permitida; use string(...) para converter.

@@ -1,0 +1,4 @@
+Linha 3, coluna 7: erro de tipo na expressao '"Idade: " + idade'.
+Operador '+': operando esquerdo string, operando direito inteiro.
+Esperado: dois numeros (inteiro ou float) ou duas strings.
+Regra violada: nao ha conversao implicita entre string e inteiro; use string(...) para concatenar um numero.

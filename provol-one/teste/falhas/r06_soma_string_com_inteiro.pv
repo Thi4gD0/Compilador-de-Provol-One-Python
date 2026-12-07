@@ -1,0 +1,4 @@
+ENTRADA inteiro idade
+SAIDA string msg
+msg = "Idade: " + idade
+FIM

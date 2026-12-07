@@ -1,0 +1,5 @@
+# print e usado pelo Python gerado, entao nao pode ser variavel
+ENTRADA inteiro x
+SAIDA inteiro print
+print = x
+FIM

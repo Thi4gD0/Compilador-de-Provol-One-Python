@@ -1,0 +1,4 @@
+Linha 3, coluna 5: erro de tipo na expressao 's * 3'.
+Operador '*': operando esquerdo string, operando direito inteiro.
+Esperado: operandos numericos (inteiro ou float).
+Regra violada: o operador '*' nao e definido para string.
