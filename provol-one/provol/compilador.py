@@ -80,7 +80,7 @@ class CompiladorProvol:
 
     # Monta o Python de uma condição, em que um inteiro vale como verdadeiro quando é diferente de zero
     def codigo_condicao(self, e):
-        if e.tipo == T.LOGICO:git 
+        if e.tipo == T.LOGICO:
             return e.cod
         return f"{e.cod} != 0"
 
@@ -174,3 +174,96 @@ class CompiladorProvol:
             p[0] = p[1] + [(p[3], p.lexpos(3))]
         else:
             p[0] = [(p[1], p.lexpos(1))]
+
+
+    ### Comandos ###
+
+
+    # Um ou mais comandos seguidos, juntando as linhas de Python de cada um
+    def p_cmds(self, p):
+        """cmds : cmds cmd
+                | cmd"""
+        if len(p) == 3:
+            p[0] = p[1] + p[2]
+        else:
+            p[0] = p[1]
+
+    # Atribuição, que confere se o tipo da expressão combina com o tipo da variável
+    def p_cmd_atribuicao(self, p):
+        "cmd : ID ATRIB expr"
+        nome, inicio, e = p[1], p.lexpos(1), p[3]
+        p[0] = []
+        simbolo = self.buscar(nome, inicio)
+        if simbolo is None:
+            return
+        resultado = T.atribuicao(simbolo.tipo, e.tipo)
+        if isinstance(resultado, T.Violacao):
+            self.erro(inicio, f"erro de tipo na atribuicao '{self.trecho(inicio, e.fim)}'",
+                      [f"Variavel '{nome}': {simbolo.tipo}",
+                       f"Expressao '{self.trecho(e.ini, e.fim)}': {T.exibir(e.tipo)}"]
+                      + resultado.detalhes, resultado.regra)
+        elif resultado == "promove":
+            p[0] = [f"{nome} = float({e.cod})"]
+        else:
+            p[0] = [f"{nome} = {e.cod}"]
+
+    # INC, que soma 1 na variável quando ela é numérica
+    def p_cmd_inc(self, p):
+        "cmd : INC ABRE_PAR ID FECHA_PAR"
+        nome, inicio = p[3], p.lexpos(1)
+        p[0] = []
+        simbolo = self.buscar(nome, p.lexpos(3))
+        if simbolo is None:
+            return
+        violacao = T.inc(simbolo.tipo)
+        if violacao:
+            self.erro(inicio, f"erro de tipo no comando '{self.trecho(inicio, self.fim(p, 4))}'",
+                      [f"Variavel '{nome}': {simbolo.tipo}"] + violacao.detalhes, violacao.regra)
+        else:
+            p[0] = [f"{nome} += 1"]
+
+    # ZERA, que volta a variável para o valor zero do seu tipo
+    def p_cmd_zera(self, p):
+        "cmd : ZERA ABRE_PAR ID FECHA_PAR"
+        nome = p[3]
+        p[0] = []
+        simbolo = self.buscar(nome, p.lexpos(3))
+        if simbolo is not None:
+            p[0] = [f"{nome} = {T.VALOR_INICIAL[simbolo.tipo]}"]
+
+    # Confere se a expressão pode ser usada como condição do SE ou do ENQUANTO
+    def checar_condicao(self, e, comando):
+        violacao = T.condicao(e.tipo)
+        if violacao:
+            self.erro(e.ini, f"erro de tipo na condicao do {comando} "
+                             f"'{self.trecho(e.ini, e.fim)}'", violacao.detalhes, violacao.regra)
+
+    # ENQUANTO que vira um while do Python
+    def p_cmd_enquanto(self, p):
+        "cmd : ENQUANTO expr FACA cmds FIM"
+        self.checar_condicao(p[2], "ENQUANTO")
+        p[0] = [f"while {self.codigo_condicao(p[2])}:"] + indentar(p[4])
+
+    # SE sem SENAO, que vira um if do Python
+    def p_cmd_se(self, p):
+        "cmd : SE expr ENTAO cmds FIM"
+        self.checar_condicao(p[2], "SE")
+        p[0] = [f"if {self.codigo_condicao(p[2])}:"] + indentar(p[4])
+
+    # SE com SENAO, que vira um if com else
+    def p_cmd_se_senao(self, p):
+        "cmd : SE expr ENTAO cmds SENAO cmds FIM"
+        self.checar_condicao(p[2], "SE")
+        p[0] = ([f"if {self.codigo_condicao(p[2])}:"] + indentar(p[4])
+                + ["else:"] + indentar(p[6]))
+
+    # FACA ... VEZES, que vira um for, sendo que a quantidade é um fator para FACA y = x - 3 VEZES não ter duas leituras
+    def p_cmd_faca_vezes(self, p):
+        "cmd : FACA cmds fator VEZES"
+        quantidade = p[3]
+        violacao = T.repeticao(quantidade.tipo)
+        if violacao:
+            self.erro(quantidade.ini, "erro de tipo na quantidade de repeticoes do FACA "
+                      f"'{self.trecho(quantidade.ini, quantidade.fim)}'",
+                      violacao.detalhes, violacao.regra)
+        p[0] = [f"for _ in range({quantidade.cod}):"] + indentar(p[2])
