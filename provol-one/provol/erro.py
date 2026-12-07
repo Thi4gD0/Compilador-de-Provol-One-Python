@@ -1,8 +1,7 @@
+# Código das mensagens de erro, que mostram ao programador o que deu errado e em qual lugar do programa
 
-# mensagens de aviso de erro ao rodar o compilador
 
-
-# indica qual foi o erro e onde ocorreu
+# Guarda um erro com a linha, a coluna, a explicação e a regra que foi quebrada
 class Diagnostico(Exception):
 
     def __init__(self, linha, coluna, titulo, detalhes=(), regra=None):
@@ -24,7 +23,7 @@ class Diagnostico(Exception):
         return "\n".join(linhas)
 
 
-# junta os erros de tipo do programa e mostra de uma vez so a partir do diagnostico
+# Junta os erros de tipo do programa para mostrar todos de uma só vez
 class ErrosDeCompilacao(Exception):
 
     def __init__(self, erros):
