@@ -80,6 +80,97 @@ class CompiladorProvol:
 
     # Monta o Python de uma condição, em que um inteiro vale como verdadeiro quando é diferente de zero
     def codigo_condicao(self, e):
-        if e.tipo == T.LOGICO:
+        if e.tipo == T.LOGICO:git 
             return e.cod
         return f"{e.cod} != 0"
+
+
+    ### Programa e Cabecalho ###
+
+    # O programa é o cabeçalho, depois os comandos e por fim o FIM
+    def p_programa(self, p):
+        "programa : cabecalho cmds FIM"
+        p[0] = p[2]
+
+    # O cabeçalho tem as declarações e é aqui que a tabela de símbolos é preenchida, antes de qualquer comando
+    def p_cabecalho(self, p):
+        """cabecalho : PROGRAM ENTRADA decls SAIDA decls locais
+                     | ENTRADA decls SAIDA decls locais"""
+        if len(p) == 7:
+            entradas, saidas, locais = p[3], p[5], p[6]
+        else:
+            entradas, saidas, locais = p[2], p[4], p[5]
+        secoes = [("ENTRADA", entradas, self.entradas),
+                  ("SAIDA", saidas, self.saidas),
+                  ("VARIAVEIS", locais, self.locais)]
+        for secao, declaracoes, lista in secoes:
+            for tipo, nome, posicao in declaracoes:
+                if nome in self.simbolos:
+                    antigo = self.simbolos[nome]
+                    self.erro(posicao, f"variavel '{nome}' declarada mais de uma vez",
+                              [f"Primeira declaracao: linha {antigo.linha}, coluna "
+                               f"{antigo.coluna}, em {antigo.secao}, como {antigo.tipo}"],
+                              "cada variavel deve ser declarada uma unica vez")
+                elif nome in NOMES_PROIBIDOS:
+                    self.ja_avisadas.add(nome)
+                    self.erro(posicao, f"o nome '{nome}' nao pode ser usado como variavel", [],
+                              "as palavras do Python e os nomes int, float, str, print, "
+                              "range, sys e _ sao usados pelo codigo gerado")
+                else:
+                    linha, col = self.linha_e_coluna(posicao)
+                    simbolo = Simbolo(nome, tipo, secao, linha, col)
+                    self.simbolos[nome] = simbolo
+                    lista.append(simbolo)
+        self.no_cabecalho = False
+
+    # A seção VARIAVEIS é opcional
+    def p_locais(self, p):
+        """locais : VARIAVEIS decls
+                  | vazio"""
+        if len(p) == 3:
+            p[0] = p[2]
+        else:
+            p[0] = []
+
+    # Regra vazia, usada quando uma parte opcional não aparece
+    def p_vazio(self, p):
+        "vazio :"
+        p[0] = None
+
+    # Declarações com variáveis sem tipo no começo, que viram inteiro, seguidas de grupos com tipo
+    def p_decls_sem_tipo_e_com_tipo(self, p):
+        "decls : lista grupos"
+        p[0] = [(T.INTEIRO, nome, pos) for nome, pos in p[1]] + p[2]
+
+    # Declarações só com variáveis sem tipo, como no ENTRADA X, Y do enunciado
+    def p_decls_sem_tipo(self, p):
+        "decls : lista"
+        p[0] = [(T.INTEIRO, nome, pos) for nome, pos in p[1]]
+
+    # Declarações só com grupos que têm tipo
+    def p_decls_com_tipo(self, p):
+        "decls : grupos"
+        p[0] = p[1]
+
+    # Um ou mais grupos de declaração seguidos
+    def p_grupos(self, p):
+        """grupos : grupos grupo
+                  | grupo"""
+        if len(p) == 3:
+            p[0] = p[1] + p[2]
+        else:
+            p[0] = p[1]
+
+    # Um grupo é um tipo seguido da lista de variáveis desse tipo
+    def p_grupo(self, p):
+        "grupo : TIPO lista"
+        p[0] = [(p[1], nome, pos) for nome, pos in p[2]]
+
+    # Uma lista de nomes separados por vírgula, guardando a posição de cada um
+    def p_lista(self, p):
+        """lista : lista VIRGULA ID
+                 | ID"""
+        if len(p) == 4:
+            p[0] = p[1] + [(p[3], p.lexpos(3))]
+        else:
+            p[0] = [(p[1], p.lexpos(1))]
