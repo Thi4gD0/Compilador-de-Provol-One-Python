@@ -267,3 +267,144 @@ class CompiladorProvol:
                       f"'{self.trecho(quantidade.ini, quantidade.fim)}'",
                       violacao.detalhes, violacao.regra)
         p[0] = [f"for _ in range({quantidade.cod}):"] + indentar(p[2])
+
+
+
+    ### Expressões, da menor para a maior precedência ###
+    ### OU, E, NAO, comparação, + e -, * e /, menos unário e o fator ###
+
+
+    # Confere uma operação com dois operandos e monta o Exp do resultado
+    def binaria(self, p, regra, cod):
+        esq, op, dir_ = p[1], p[2], p[3]
+        tipo = regra(op, esq.tipo, dir_.tipo)
+        if isinstance(tipo, T.Violacao):
+            self.erro(esq.ini, f"erro de tipo na expressao '{self.trecho(esq.ini, dir_.fim)}'",
+                      tipo.detalhes, tipo.regra)
+            tipo = T.ERRO
+        return Exp(tipo, cod, esq.ini, dir_.fim)
+
+    # Operador OU, que vira o or do Python
+    def p_expr_ou(self, p):
+        "expr : expr OU conj"
+        cod = f"{self.codigo_condicao(p[1])} or {self.codigo_condicao(p[3])}"
+        p[0] = self.binaria(p, T.operador_logico, cod)
+
+    # Operador E, que vira o and do Python
+    def p_conj_e(self, p):
+        "conj : conj E neg"
+        cod = f"{self.codigo_condicao(p[1])} and {self.codigo_condicao(p[3])}"
+        p[0] = self.binaria(p, T.operador_logico, cod)
+
+    # Operador NAO, que vira o not do Python
+    def p_neg_nao(self, p):
+        "neg : NAO neg"
+        e, inicio = p[2], p.lexpos(1)
+        tipo = T.operador_logico("NAO", e.tipo)
+        if isinstance(tipo, T.Violacao):
+            self.erro(inicio, f"erro de tipo na expressao '{self.trecho(inicio, e.fim)}'",
+                      tipo.detalhes, tipo.regra)
+            tipo = T.ERRO
+        p[0] = Exp(tipo, f"not {self.codigo_condicao(e)}", inicio, e.fim)
+
+    # Comparação entre duas somas, que não é recursiva e por isso não aceita 1 < x < 10
+    def p_rel(self, p):
+        "rel : soma op_rel soma"
+        p[0] = self.binaria(p, T.relacional, f"{p[1].cod} {p[2]} {p[3].cod}")
+
+    # Os seis operadores de comparação
+    def p_op_rel(self, p):
+        """op_rel : IGUAL
+                  | DIFERENTE
+                  | MENOR
+                  | MENOR_IGUAL
+                  | MAIOR
+                  | MAIOR_IGUAL"""
+        p[0] = p[1]
+
+    # Soma e subtração, com recursão à esquerda para 10 - 3 - 2 dar 5
+    def p_soma(self, p):
+        """soma : soma MAIS termo
+                | soma MENOS termo"""
+        p[0] = self.binaria(p, T.aritmetica, f"{p[1].cod} {p[2]} {p[3].cod}")
+
+    # Multiplicação
+    def p_termo_vezes(self, p):
+        "termo : termo VEZES_OP unario"
+        p[0] = self.binaria(p, T.aritmetica, f"{p[1].cod} * {p[3].cod}")
+
+    # Divisão, que entre dois inteiros corta as casas decimais e que recusa a divisão pela constante zero
+    def p_termo_divide(self, p):
+        "termo : termo DIVIDE unario"
+        esq, dir_ = p[1], p[3]
+        if dir_.cod in ("0", "0.0") and esq.tipo in T.NUMERICOS:
+            self.erro(esq.ini, f"divisao por zero na expressao '{self.trecho(esq.ini, dir_.fim)}'",
+                      ["Divisor: a constante 0"], "o divisor nao pode ser a constante zero")
+            p[0] = Exp(T.ERRO, "0", esq.ini, dir_.fim)
+            return
+        if esq.tipo == T.INTEIRO and dir_.tipo == T.INTEIRO:
+            cod = f"int({esq.cod} / {dir_.cod})"
+        else:
+            cod = f"{esq.cod} / {dir_.cod}"
+        p[0] = self.binaria(p, T.aritmetica, cod)
+
+    # Menos na frente de um valor
+    def p_unario_menos(self, p):
+        "unario : MENOS unario"
+        e, inicio = p[2], p.lexpos(1)
+        tipo = T.menos_unario(e.tipo)
+        if isinstance(tipo, T.Violacao):
+            self.erro(inicio, f"erro de tipo na expressao '{self.trecho(inicio, e.fim)}'",
+                      tipo.detalhes, tipo.regra)
+            tipo = T.ERRO
+        p[0] = Exp(tipo, f"-{e.cod}", inicio, e.fim)
+
+    # Regras que só repassam o valor de um nível para o nível de cima
+    def p_repasse(self, p):
+        """expr : conj
+           conj : neg
+           neg : rel
+           rel : soma
+           soma : termo
+           termo : unario
+           unario : fator"""
+        p[0] = p[1]
+
+    # Número inteiro escrito no programa
+    def p_fator_inteiro(self, p):
+        "fator : NUM_INTEIRO"
+        p[0] = Exp(T.INTEIRO, str(p[1]), p.lexpos(1), self.fim(p, 1))
+
+    # Número float escrito no programa
+    def p_fator_float(self, p):
+        "fator : NUM_FLOAT"
+        p[0] = Exp(T.FLOAT, str(p[1]), p.lexpos(1), self.fim(p, 1))
+
+    # Texto escrito no programa, em que o repr coloca as aspas do Python
+    def p_fator_texto(self, p):
+        "fator : TEXTO"
+        p[0] = Exp(T.STRING, repr(p[1]), p.lexpos(1), self.fim(p, 1))
+
+    # Nome de variável, que pega o tipo na tabela de símbolos
+    def p_fator_id(self, p):
+        "fator : ID"
+        simbolo = self.buscar(p[1], p.lexpos(1))
+        tipo = simbolo.tipo if simbolo else T.ERRO
+        p[0] = Exp(tipo, p[1], p.lexpos(1), self.fim(p, 1))
+
+    # Expressão entre parênteses, que mantém os parênteses no Python
+    def p_fator_parenteses(self, p):
+        "fator : ABRE_PAR expr FECHA_PAR"
+        e = p[2]
+        p[0] = Exp(e.tipo, f"({e.cod})", p.lexpos(1), self.fim(p, 3))
+
+    # Conversão explícita como inteiro(x), float(x) ou string(x)
+    def p_fator_conversao(self, p):
+        "fator : TIPO ABRE_PAR expr FECHA_PAR"
+        alvo, e, inicio, fim = p[1], p[3], p.lexpos(1), self.fim(p, 4)
+        tipo = T.conversao(alvo, e.tipo)
+        if isinstance(tipo, T.Violacao):
+            self.erro(inicio, f"erro de tipo na conversao '{self.trecho(inicio, fim)}'",
+                      tipo.detalhes, tipo.regra)
+            tipo = T.ERRO
+        p[0] = Exp(tipo, f"{PYTHON_DO_TIPO[alvo]}({e.cod})", inicio, fim)
