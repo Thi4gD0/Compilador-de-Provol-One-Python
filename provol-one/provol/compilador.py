@@ -408,3 +408,56 @@ class CompiladorProvol:
                       tipo.detalhes, tipo.regra)
             tipo = T.ERRO
         p[0] = Exp(tipo, f"{PYTHON_DO_TIPO[alvo]}({e.cod})", inicio, fim)
+
+
+
+    ### Erros de sintaxe ###
+
+
+    # Chamado pelo PLY quando o programa não segue a gramática, e para a compilação na hora
+    def p_error(self, token):
+        if token is None:
+            linha = self.texto.rstrip().count("\n") + 1
+            raise Diagnostico(linha, None, "erro sintatico: o arquivo terminou antes da hora, " "falta fechar o programa ou algum bloco com FIM")
+        dica = ""
+        if token.type == "ID" and self.no_cabecalho:
+            dica = " (as variaveis de uma lista devem ser separadas por virgula)"
+        col = lexico.coluna(self.texto, token.lexpos)
+        raise Diagnostico(token.lineno, col, f"erro sintatico: token inesperado '{token.value}'{dica}")
+
+
+    
+    ### Compila e monta o arquivo Python ###
+    
+
+    # Analisa o programa inteiro e, se não houver erro de tipo, monta o Python
+    def compilar(self, nome_arquivo):
+        corpo = self.parser.parse(self.texto, lexer=self.lexer)
+        if self.erros:
+            raise ErrosDeCompilacao(self.erros)
+        return self.montar(corpo, nome_arquivo)
+
+    # Monta o arquivo Python final, que lê as entradas, roda os comandos e mostra as saídas
+    def montar(self, corpo, nome_arquivo):
+        nomes_entrada = " ".join(s.nome for s in self.entradas)
+        linhas = [f"# Gerado pelo compilador Provol-One a partir de {nome_arquivo}",
+                  "import sys",
+                  "",
+                  f"if len(sys.argv) != {len(self.entradas) + 1}:",
+                  f"    print('Uso: python', sys.argv[0], '{nomes_entrada}')",
+                  "    sys.exit(2)",
+                  ""]
+        for i, s in enumerate(self.entradas, start=1):
+            linhas.append(f"{s.nome} = {PYTHON_DO_TIPO[s.tipo]}(sys.argv[{i}])")
+        for s in self.saidas + self.locais:
+            linhas.append(f"{s.nome} = {T.VALOR_INICIAL[s.tipo]}")
+        linhas.append("")
+        linhas += corpo
+        linhas.append("")
+        for s in self.saidas:
+            linhas.append(f"print('{s.nome} =', {s.nome})")
+        return "\n".join(linhas) + "\n"
+
+# Função usada pelo provolc.py para compilar um texto de uma vez
+def compilar(texto, nome_arquivo="programa.pv"):
+    return CompiladorProvol(texto).compilar(nome_arquivo)
