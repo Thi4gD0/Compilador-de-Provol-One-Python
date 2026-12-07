@@ -1,1 +1,0 @@
-"""Compilador Provol-One com checagem de tipos"""
