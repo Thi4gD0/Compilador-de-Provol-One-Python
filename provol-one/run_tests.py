@@ -14,29 +14,29 @@ def rodar(comando):
     return subprocess.run(comando, capture_output=True, text=True)
 
 # Lê um arquivo de texto inteiro, sem os espaços do começo e do fim
-def ler(caminho):
+def le_arquivo(caminho):
     with open(caminho, encoding="utf-8") as arquivo:
         return arquivo.read().strip()
 
 # Testa um programa que tem que funcionar, devolvendo None quando passa ou a explicação do problema
-def testar_acerto(pv):
+def testa_acerto(pv):
     base = pv[:-3]
     r = rodar([sys.executable, "provolc.py", pv])
     if r.returncode != 0:
         return "foi rejeitado, mas devia compilar:\n" + r.stderr
-    valores = ler(base + ".entrada").split()
+    valores = le_arquivo(base + ".entrada").split()
     r = rodar([sys.executable, base + ".py"] + valores)
-    esperado = ler(base + ".esperado.txt")
+    esperado = le_arquivo(base + ".esperado.txt")
     if r.stdout.strip() != esperado:
         return f"saida diferente\n--- esperado\n{esperado}\n--- obtido\n{r.stdout}{r.stderr}"
     return None
 
 # Testa um programa que tem que ser recusado, devolvendo None quando passa ou a explicação do problema
-def testar_falha(pv):
+def testa_falha(pv):
     r = rodar([sys.executable, "provolc.py", pv])
     if r.returncode == 0:
         return "foi aceito, mas devia ser rejeitado"
-    esperado = ler(pv[:-3] + ".erro.txt")
+    esperado = le_arquivo(pv[:-3] + ".erro.txt")
     if r.stderr.strip() != esperado:
         return f"mensagem diferente\n--- esperado\n{esperado}\n--- obtido\n{r.stderr.strip()}"
     return None
@@ -45,9 +45,9 @@ def testar_falha(pv):
 def main():
     testes = []
     for pv in sorted(glob.glob("teste/acertos/*.pv")):
-        testes.append((pv, testar_acerto))
+        testes.append((pv, testa_acerto))
     for pv in sorted(glob.glob("teste/falhas/*.pv")):
-        testes.append((pv, testar_falha))
+        testes.append((pv, testa_falha))
 
     falhas = 0
     for pv, testar in testes:

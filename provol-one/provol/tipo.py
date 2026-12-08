@@ -21,19 +21,18 @@ VALOR_INICIAL = {INTEIRO: "0", FLOAT: "0.0", STRING: "''"}
 Violacao = namedtuple("Violacao", "detalhes regra")
 
 # Regra usada sempre que alguém tenta usar o resultado de uma comparação fora de uma condição
-REGRA_LOGICO = ("o resultado de uma comparacao so pode ser usado como condicao "
-                "(SE, ENQUANTO, E, OU, NAO)")
+REGRA_LOGICO = ("o resultado de uma comparacao so pode ser usado como condicao " "(SE, ENQUANTO, E, OU, NAO)")
 
 
 # Mostra o nome do tipo do jeito que ele aparece nas mensagens de erro
-def exibir(tipo):
+def exibe_nome_tipo(tipo):
     if tipo == LOGICO:
         return "logico (resultado de comparacao)"
     return tipo
 
 
 # Regra das contas com + - * /, em que inteiro com inteiro dá inteiro, qualquer float deixa o resultado float e duas strings podem ser somadas
-def aritmetica(op, esq, dir_):
+def regra_aritmetica(op, esq, dir_):
     if ERRO in (esq, dir_):
         return ERRO
     if esq in NUMERICOS and dir_ in NUMERICOS:
@@ -43,7 +42,7 @@ def aritmetica(op, esq, dir_):
     if op == "+" and esq == STRING and dir_ == STRING:
         return STRING
 
-    encontrados = f"Operador '{op}': operando esquerdo {exibir(esq)}, operando direito {exibir(dir_)}"
+    encontrados = f"Operador '{op}': operando esquerdo {exibe_nome_tipo(esq)}, operando direito {exibe_nome_tipo(dir_)}"
     if LOGICO in (esq, dir_):
         return Violacao([encontrados, "Esperado: operandos numericos (inteiro ou float)"],
                         REGRA_LOGICO)
@@ -66,14 +65,14 @@ def menos_unario(tipo):
         regra = REGRA_LOGICO
     else:
         regra = "o menos unario nao e definido para string"
-    return Violacao([f"Operando: {exibir(tipo)}", "Esperado: inteiro ou float"], regra)
+    return Violacao([f"Operando: {exibe_nome_tipo(tipo)}", "Esperado: inteiro ou float"], regra)
 
 
 # Regra das comparações, em que números se comparam entre si e strings só podem usar == e !=
-def relacional(op, esq, dir_):
+def regra_comparacoes(op, esq, dir_):
     if ERRO in (esq, dir_):
         return ERRO
-    encontrados = f"Operador '{op}': operando esquerdo {exibir(esq)}, operando direito {exibir(dir_)}"
+    encontrados = f"Operador '{op}': operando esquerdo {exibe_nome_tipo(esq)}, operando direito {exibe_nome_tipo(dir_)}"
     if LOGICO in (esq, dir_):
         return Violacao([encontrados, "Esperado: dois numeros ou duas strings"], REGRA_LOGICO)
     if esq in NUMERICOS and dir_ in NUMERICOS:
@@ -89,15 +88,14 @@ def relacional(op, esq, dir_):
 
 
 # Explica por que float e string não podem ser usados como condição
-def regra_condicao(tipo):
+def condicao_float_string(tipo):
     if tipo == FLOAT:
-        return ("float nao e aceito como condicao, pois testar igualdade com zero "
-                "em ponto flutuante e impreciso; use uma comparacao, ex.: x > 0.0")
+        return ("float nao e aceito como condicao, pois testar igualdade com zero " "em ponto flutuante e impreciso; use uma comparacao, ex.: x > 0.0")
     return 'string nao e aceita como condicao; use uma comparacao, ex.: s != ""'
 
 
 # Regra do E, do OU e do NAO, em que cada operando precisa ser uma comparação ou um inteiro
-def operador_logico(op, *operandos):
+def regra_operador_logico(op, *operandos):
     if ERRO in operandos:
         return ERRO
     for i, tipo in enumerate(operandos):
@@ -108,37 +106,37 @@ def operador_logico(op, *operandos):
                 qual = "operando esquerdo"
             else:
                 qual = "operando direito"
-            return Violacao([f"Operador '{op}': {qual} {exibir(tipo)}",
+            return Violacao([f"Operador '{op}': {qual} {exibe_nome_tipo(tipo)}",
                              "Esperado: condicao (comparacao ou inteiro)"],
-                            regra_condicao(tipo))
+                            condicao_float_string(tipo))
     return LOGICO
 
 
 # Regra das conversões inteiro(), float() e string(), sendo que um texto não pode virar número
-def conversao(alvo, tipo):
+def regra_conversao(alvo, tipo):
     if tipo == ERRO:
         return ERRO
     if tipo == LOGICO:
-        return Violacao([f"Argumento: {exibir(tipo)}", "Esperado: inteiro, float ou string"],
+        return Violacao([f"Argumento: {exibe_nome_tipo(tipo)}", "Esperado: inteiro, float ou string"],
                         REGRA_LOGICO)
     if alvo in NUMERICOS and tipo == STRING:
-        return Violacao([f"Argumento: {exibir(tipo)}", "Esperado: inteiro ou float"],
+        return Violacao([f"Argumento: {exibe_nome_tipo(tipo)}", "Esperado: inteiro ou float"],
                         f"conversao de string para {alvo} nao permitida, pois o texto pode "
                         "nao representar um numero")
     return alvo
 
 
 # Regra da condição do SE e do ENQUANTO, que aceita comparação ou inteiro, sendo o inteiro verdadeiro quando é diferente de zero
-def condicao(tipo):
+def regra_condicao(tipo):
     if tipo in (LOGICO, INTEIRO, ERRO):
         return None
-    return Violacao([f"Tipo encontrado: {exibir(tipo)}",
+    return Violacao([f"Tipo encontrado: {exibe_nome_tipo(tipo)}",
                      "Esperado: comparacao ou inteiro (inteiro e verdadeiro quando diferente de 0)"],
-                    regra_condicao(tipo))
+                    condicao_float_string(tipo))
 
 
 # Regra da atribuição, que devolve ok, devolve promove quando o inteiro vira float ou devolve uma Violacao
-def atribuicao(destino, origem):
+def verifica_atribuicao(destino, origem):
     if origem == ERRO or destino == origem:
         return "ok"
     if destino == FLOAT and origem == INTEIRO:
@@ -173,4 +171,4 @@ def repeticao(tipo):
         regra = REGRA_LOGICO
     else:
         regra = "a quantidade de repeticoes deve ser inteira, nao string"
-    return Violacao([f"Tipo encontrado: {exibir(tipo)}", "Esperado: inteiro"], regra)
+    return Violacao([f"Tipo encontrado: {exibe_nome_tipo(tipo)}", "Esperado: inteiro"], regra)

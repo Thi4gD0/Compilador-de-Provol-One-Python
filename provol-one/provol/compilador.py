@@ -196,11 +196,11 @@ class CompiladorProvol:
         simbolo = self.buscar(nome, inicio)
         if simbolo is None:
             return
-        resultado = T.atribuicao(simbolo.tipo, e.tipo)
+        resultado = T.verifica_atribuicao(simbolo.tipo, e.tipo)
         if isinstance(resultado, T.Violacao):
             self.erro(inicio, f"erro de tipo na atribuicao '{self.trecho(inicio, e.fim)}'",
                       [f"Variavel '{nome}': {simbolo.tipo}",
-                       f"Expressao '{self.trecho(e.ini, e.fim)}': {T.exibir(e.tipo)}"]
+                       f"Expressao '{self.trecho(e.ini, e.fim)}': {T.exibe_nome_tipo(e.tipo)}"]
                       + resultado.detalhes, resultado.regra)
         elif resultado == "promove":
             p[0] = [f"{nome} = float({e.cod})"]
@@ -233,7 +233,7 @@ class CompiladorProvol:
 
     # Confere se a expressão pode ser usada como condição do SE ou do ENQUANTO
     def checar_condicao(self, e, comando):
-        violacao = T.condicao(e.tipo)
+        violacao = T.regra_condicao(e.tipo)
         if violacao:
             self.erro(e.ini, f"erro de tipo na condicao do {comando} "
                              f"'{self.trecho(e.ini, e.fim)}'", violacao.detalhes, violacao.regra)
@@ -288,19 +288,19 @@ class CompiladorProvol:
     def p_expr_ou(self, p):
         "expr : expr OU conj"
         cod = f"{self.codigo_condicao(p[1])} or {self.codigo_condicao(p[3])}"
-        p[0] = self.binaria(p, T.operador_logico, cod)
+        p[0] = self.binaria(p, T.regra_operador_logico, cod)
 
     # Operador E, que vira o and do Python
     def p_conj_e(self, p):
         "conj : conj E neg"
         cod = f"{self.codigo_condicao(p[1])} and {self.codigo_condicao(p[3])}"
-        p[0] = self.binaria(p, T.operador_logico, cod)
+        p[0] = self.binaria(p, T.regra_operador_logico, cod)
 
     # Operador NAO, que vira o not do Python
     def p_neg_nao(self, p):
         "neg : NAO neg"
         e, inicio = p[2], p.lexpos(1)
-        tipo = T.operador_logico("NAO", e.tipo)
+        tipo = T.regra_operador_logico("NAO", e.tipo)
         if isinstance(tipo, T.Violacao):
             self.erro(inicio, f"erro de tipo na expressao '{self.trecho(inicio, e.fim)}'",
                       tipo.detalhes, tipo.regra)
@@ -310,7 +310,7 @@ class CompiladorProvol:
     # Comparação entre duas somas, que não é recursiva e por isso não aceita 1 < x < 10
     def p_rel(self, p):
         "rel : soma op_rel soma"
-        p[0] = self.binaria(p, T.relacional, f"{p[1].cod} {p[2]} {p[3].cod}")
+        p[0] = self.binaria(p, T.regra_comparacoes, f"{p[1].cod} {p[2]} {p[3].cod}")
 
     # Os seis operadores de comparação
     def p_op_rel(self, p):
@@ -326,12 +326,12 @@ class CompiladorProvol:
     def p_soma(self, p):
         """soma : soma MAIS termo
                 | soma MENOS termo"""
-        p[0] = self.binaria(p, T.aritmetica, f"{p[1].cod} {p[2]} {p[3].cod}")
+        p[0] = self.binaria(p, T.regra_aritmetica, f"{p[1].cod} {p[2]} {p[3].cod}")
 
     # Multiplicação
     def p_termo_vezes(self, p):
         "termo : termo VEZES_OP unario"
-        p[0] = self.binaria(p, T.aritmetica, f"{p[1].cod} * {p[3].cod}")
+        p[0] = self.binaria(p, T.regra_aritmetica, f"{p[1].cod} * {p[3].cod}")
 
     # Divisão, que entre dois inteiros corta as casas decimais e que recusa a divisão pela constante zero
     def p_termo_divide(self, p):
@@ -346,7 +346,7 @@ class CompiladorProvol:
             cod = f"int({esq.cod} / {dir_.cod})"
         else:
             cod = f"{esq.cod} / {dir_.cod}"
-        p[0] = self.binaria(p, T.aritmetica, cod)
+        p[0] = self.binaria(p, T.regra_aritmetica, cod)
 
     # Menos na frente de um valor
     def p_unario_menos(self, p):
@@ -402,7 +402,7 @@ class CompiladorProvol:
     def p_fator_conversao(self, p):
         "fator : TIPO ABRE_PAR expr FECHA_PAR"
         alvo, e, inicio, fim = p[1], p[3], p.lexpos(1), self.fim(p, 4)
-        tipo = T.conversao(alvo, e.tipo)
+        tipo = T.regra_conversao(alvo, e.tipo)
         if isinstance(tipo, T.Violacao):
             self.erro(inicio, f"erro de tipo na conversao '{self.trecho(inicio, fim)}'",
                       tipo.detalhes, tipo.regra)

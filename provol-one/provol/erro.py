@@ -1,5 +1,5 @@
-# Código das mensagens de erro, que mostram ao programador o que deu errado e em qual lugar do programa
 
+# Código das mensagens de erro, que mostram ao programador o que deu errado e em qual lugar do programa
 
 # Guarda um erro com a linha, a coluna, a explicação e a regra que foi quebrada
 class Diagnostico(Exception):
