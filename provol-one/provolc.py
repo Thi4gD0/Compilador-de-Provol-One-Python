@@ -7,14 +7,14 @@ from provol.compilador import compilar
 from provol.erro import Diagnostico, ErrosDeCompilacao
 
 
-# Código da linha de comando do compilador, que lê o arquivo .pv, compila e grava o .py
 # Exemplos de uso
 #   python provolc.py programa.pv                   gera o programa.py
 #   python provolc.py programa.pv -o saida.py       escolhe o nome do arquivo gerado
 #   python provolc.py programa.pv --executar 3 4    gera e já executa com as entradas 3 e 4
 
 
-# Lê os argumentos, compila o programa e mostra os erros ou grava o Python gerado
+# funcao main que realiza a leitura dos argumentos no arquivo entrada 
+# e retorna uma lista de erros ou o arquivo gerado em python
 def main():
     leitor_argumentos = argparse.ArgumentParser(description="Compilador Provol-One para Python")
     leitor_argumentos.add_argument("entrada", help="arquivo .pv")

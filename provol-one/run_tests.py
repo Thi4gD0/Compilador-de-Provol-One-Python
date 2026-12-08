@@ -1,24 +1,22 @@
-# Código que roda todos os testes do compilador, sempre de dentro da pasta do projeto
-# Os programas de teste/acertos têm que compilar e mostrar a mesma saída do .esperado.txt
-# Os programas de teste/falhas têm que ser recusados com a mesma mensagem do .erro.txt
-
 import glob
 import subprocess
 import sys
 
 
-# Roda um comando no terminal e guarda o que ele mostrou
+# Roda um comando no terminal e armazena o que foi gerado
 def roda_comando(comando):
     return subprocess.run(comando, capture_output=True, text=True)
 
 
-# Lê um arquivo de texto inteiro, sem os espaços do começo e do fim
+# abre um arquivo de texto e devolve todo o conteudo dele,
+# tirando os espacos e as quebras de linha do comeco e do fim
 def le_arquivo(caminho):
     with open(caminho, encoding="utf-8") as arquivo:
         return arquivo.read().strip()
 
 
-# Testa um programa que tem que funcionar, devolvendo None quando passa ou a explicação do problema
+# verifica um programa que tem que funcionar, roda ele com as entradas
+# e compara a saida com o .esperado.txt, devolvendo None quando passa ou a explicacao do problema
 def testa_acerto(caminho_programa):
     caminho_sem_extensao = caminho_programa[:-3]
     resultado = roda_comando([sys.executable, "provolc.py", caminho_programa])
@@ -32,7 +30,8 @@ def testa_acerto(caminho_programa):
     return None
 
 
-# Testa um programa que tem que ser recusado, devolvendo None quando passa ou a explicação do problema
+# funcao que compila um programa que tem que ser recusado e confere se a mensagem
+# de erro fica igual a do .erro.txt, devolvendo None quando passa ou a explicacao do problema
 def testa_falha(caminho_programa):
     resultado = roda_comando([sys.executable, "provolc.py", caminho_programa])
     if resultado.returncode == 0:
@@ -44,7 +43,8 @@ def testa_falha(caminho_programa):
     return None
 
 
-# Junta todos os testes, roda um por um e mostra o resultado final
+# funcao main que faz a juncao de todos os testes rodados de cada vez 
+# e mostra todos de forma simultanea no final
 def main():
     testes = []
     for caminho_programa in sorted(glob.glob("teste/acertos/*.pv")):

@@ -1,4 +1,3 @@
-
 import keyword
 from collections import namedtuple
 
@@ -8,35 +7,36 @@ from . import lexico
 from . import tipo as regras_de_tipo
 from .erro import Diagnostico, ErrosDeCompilacao
 
-# Código do analisador sintático, que confere a gramática, checa os tipos e monta o programa em Python
-# Cada regra da gramática é uma função p_ e o texto entre aspas logo abaixo do def é a própria regra, que o PLY lê
-# Cada expressão vira uma Expressao com o seu tipo, o seu código Python e a posição dela no texto, e cada comando vira uma lista de linhas de Python
-
-
-# Pacote que cada expressão devolve, com o tipo, o código Python e onde ela começa e termina no texto
+# cada expressao devolve, com o tipo, o codigo Python
+# e onde ela comeca e termina no texto do programa
 Expressao = namedtuple("Expressao", "tipo codigo inicio fim")
 
-# Pacote que a tabela de símbolos guarda para cada variável declarada
+# a tabela de simbolos guarda para cada variavel declarada
 Simbolo = namedtuple("Simbolo", "nome tipo secao linha coluna")
 
-# Nomes que não podem ser variáveis, porque são palavras do Python ou nomes usados pelo código gerado
+# nomes que nao podem ser variaveis, porque sao palavras do Python
+# ou nomes que o codigo gerado ja usa
 NOMES_PROIBIDOS = set(keyword.kwlist) | {"int", "float", "str", "print", "range", "sys", "_"}
 
-# Nome da função do Python que converte para cada tipo da linguagem
+# nome da funcao do Python que converte para cada tipo da linguagem
 PYTHON_DO_TIPO = {regras_de_tipo.INTEIRO: "int",
                   regras_de_tipo.FLOAT: "float",
                   regras_de_tipo.STRING: "str"}
 
 
-# Coloca quatro espaços na frente de cada linha, para ela ficar dentro de um bloco do Python
+# acrescenta quatro espacos na frente de cada linha, para que ela fique
+# corretamente dentro do bloco de um while, de um if ou de um for
 def indenta_linhas(linhas):
     return [f"    {linha}" for linha in linhas]
 
 
+# classe principal do compilador, que le a gramatica, confere os tipos e monta o Python,
+# sendo que o tokens informa ao PLY quais tokens o lexico consegue gerar
 class CompiladorProvol:
     tokens = lexico.tokens
 
-    # Prepara a tabela de símbolos, a lista de erros e o parser para compilar o texto recebido
+    # prepara a tabela de simbolos, a lista de erros e o parser
+    # antes de comecar a compilar o texto recebido
     def __init__(self, texto):
         self.texto = texto
         self.simbolos = {}
@@ -50,28 +50,31 @@ class CompiladorProvol:
         self.parser = yacc.yacc(module=self, start="programa", debug=False,
                                 write_tables=False, errorlog=yacc.NullLogger())
 
-    # Descobre a linha e a coluna de uma posição do texto
+    # descobre em qual linha e em qual coluna fica uma posicao do texto
     def calcula_linha_e_coluna(self, posicao):
         linha = self.texto.count("\n", 0, posicao) + 1
         return linha, lexico.calcula_coluna(self.texto, posicao)
 
-    # Recorta um pedaço do texto do programa, juntando os espaços repetidos
+    # separa um pequeno pedaco do programa para mostrar na mensagem de erro,
+    # juntando os espacos repetidos que aparecem no meio dele
     def recorta_trecho(self, inicio, fim):
         return " ".join(self.texto[inicio:fim].split())
 
-    # Descobre a posição onde termina o token p[indice_token]
+    # localiza a posicao exata onde termina o token p[indice_token]
     def calcula_fim_token(self, p, indice_token):
         token = p.slice[indice_token]
         if hasattr(token, "fim"):
             return token.fim
         return token.lexpos + len(token.value)
 
-    # Guarda um erro de tipo na lista, para mostrar todos juntos no final
+    # guarda um erro de tipo sem interromper a compilacao, e dessa forma
+    # todos os erros encontrados aparecem juntos no final
     def registra_erro(self, posicao, titulo, detalhes=(), regra=None):
         linha, numero_coluna = self.calcula_linha_e_coluna(posicao)
         self.erros.append(Diagnostico(linha, numero_coluna, titulo, detalhes, regra))
 
-    # Procura a variável na tabela de símbolos e avisa uma única vez quando ela não foi declarada
+    # procura a variavel na tabela de simbolos e, quando ela nao foi declarada,
+    # avisa apenas na primeira vez para nao repetir o mesmo erro
     def busca_variavel(self, nome, posicao):
         simbolo = self.simbolos.get(nome)
         if simbolo is None and nome not in self.ja_avisadas:
@@ -80,7 +83,8 @@ class CompiladorProvol:
                                "toda variavel deve ser declarada em ENTRADA, SAIDA ou VARIAVEIS antes de ser usada")
         return simbolo
 
-    # Monta o Python de uma condição, em que um inteiro vale como verdadeiro quando é diferente de zero
+    # escreve a condicao em Python e, quando ela e um inteiro, acrescenta o != 0
+    # para que ele funcione como verdadeiro ou falso
     def monta_codigo_condicao(self, expressao):
         if expressao.tipo == regras_de_tipo.LOGICO:
             return expressao.codigo
@@ -88,12 +92,13 @@ class CompiladorProvol:
 
     ### Programa e Cabecalho ###
 
-    # O programa é o cabeçalho, depois os comandos e por fim o FIM
+    # representa o programa inteiro, formado pelo cabecalho, pelos comandos e pelo FIM
     def p_programa(self, p):
         "programa : cabecalho cmds FIM"
         p[0] = p[2]
 
-    # O cabeçalho tem as declarações e é aqui que a tabela de símbolos é preenchida, antes de qualquer comando
+    # le as declaracoes e guarda as variaveis na tabela de simbolos, recusando
+    # as variaveis repetidas e os nomes proibidos antes de qualquer comando
     def p_cabecalho(self, p):
         """cabecalho : PROGRAM ENTRADA decls SAIDA decls locais
                      | ENTRADA decls SAIDA decls locais"""
@@ -122,7 +127,7 @@ class CompiladorProvol:
                     lista.append(simbolo)
         self.no_cabecalho = False
 
-    # A seção VARIAVEIS é opcional
+    # trata a secao VARIAVEIS, que pode ou nao aparecer no programa
     def p_locais(self, p):
         """locais : VARIAVEIS decls
                   | vazio"""
@@ -131,27 +136,29 @@ class CompiladorProvol:
         else:
             p[0] = []
 
-    # Regra vazia, usada quando uma parte opcional não aparece
+    # regra vazia, usada quando uma parte opcional do programa nao aparece
     def p_vazio(self, p):
         "vazio :"
         p[0] = None
 
-    # Declarações com variáveis sem tipo no começo, que viram inteiro, seguidas de grupos com tipo
+    # aceita variaveis sem tipo no comeco, que se tornam inteiro,
+    # seguidas pelos grupos que possuem o tipo escrito
     def p_decls_sem_tipo_e_com_tipo(self, p):
         "decls : lista grupos"
         p[0] = [(regras_de_tipo.INTEIRO, nome, posicao) for nome, posicao in p[1]] + p[2]
 
-    # Declarações só com variáveis sem tipo, como no ENTRADA X, Y do enunciado
+    # aceita somente variaveis sem tipo, como no ENTRADA X, Y do enunciado,
+    # e todas elas se tornam inteiro
     def p_decls_sem_tipo(self, p):
         "decls : lista"
         p[0] = [(regras_de_tipo.INTEIRO, nome, posicao) for nome, posicao in p[1]]
 
-    # Declarações só com grupos que têm tipo
+    # cuida das declaracoes em que todos os grupos possuem o tipo escrito
     def p_decls_com_tipo(self, p):
         "decls : grupos"
         p[0] = p[1]
 
-    # Um ou mais grupos de declaração seguidos
+    # junta os grupos de declaracao que aparecem um depois do outro
     def p_grupos(self, p):
         """grupos : grupos grupo
                   | grupo"""
@@ -160,12 +167,12 @@ class CompiladorProvol:
         else:
             p[0] = p[1]
 
-    # Um grupo é um tipo seguido da lista de variáveis desse tipo
+    # identifica um tipo seguido das suas variaveis, como no inteiro X, Y
     def p_grupo(self, p):
         "grupo : TIPO lista"
         p[0] = [(p[1], nome, posicao) for nome, posicao in p[2]]
 
-    # Uma lista de nomes separados por vírgula, guardando a posição de cada um
+    # coleta os nomes separados por virgula e guarda a posicao de cada um deles
     def p_lista(self, p):
         """lista : lista VIRGULA ID
                  | ID"""
@@ -176,7 +183,7 @@ class CompiladorProvol:
 
     ### Comandos ###
 
-    # Um ou mais comandos seguidos, juntando as linhas de Python de cada um
+    # reune os comandos seguidos em uma unica lista de linhas de Python
     def p_cmds(self, p):
         """cmds : cmds cmd
                 | cmd"""
@@ -185,7 +192,8 @@ class CompiladorProvol:
         else:
             p[0] = p[1]
 
-    # Atribuição, que confere se o tipo da expressão combina com o tipo da variável
+    # confere se o tipo da expressao combina com o tipo da variavel e,
+    # quando um inteiro e guardado em um float, faz a conversao automaticamente
     def p_cmd_atribuicao(self, p):
         "cmd : ID ATRIB expr"
         nome, inicio, expressao = p[1], p.lexpos(1), p[3]
@@ -207,7 +215,7 @@ class CompiladorProvol:
         else:
             p[0] = [f"{nome} = {expressao.codigo}"]
 
-    # INC, que soma 1 na variável quando ela é numérica
+    # converte o INC em um += 1, permitindo o uso apenas em variaveis numericas
     def p_cmd_inc(self, p):
         "cmd : INC ABRE_PAR ID FECHA_PAR"
         nome, inicio = p[3], p.lexpos(1)
@@ -223,7 +231,7 @@ class CompiladorProvol:
         else:
             p[0] = [f"{nome} += 1"]
 
-    # ZERA, que volta a variável para o valor zero do seu tipo
+    # faz o ZERA voltar a variavel para o valor inicial do seu tipo
     def p_cmd_zera(self, p):
         "cmd : ZERA ABRE_PAR ID FECHA_PAR"
         nome = p[3]
@@ -232,7 +240,8 @@ class CompiladorProvol:
         if simbolo is not None:
             p[0] = [f"{nome} = {regras_de_tipo.VALOR_INICIAL[simbolo.tipo]}"]
 
-    # Confere se a expressão pode ser usada como condição do SE ou do ENQUANTO
+    # verifica se a expressao usada no SE ou no ENQUANTO
+    # pode realmente funcionar como uma condicao
     def verifica_condicao_comando(self, expressao, comando):
         violacao = regras_de_tipo.verifica_condicao(expressao.tipo)
         if violacao:
@@ -240,26 +249,27 @@ class CompiladorProvol:
             self.registra_erro(expressao.inicio, f"erro de tipo na condicao do {comando} '{trecho_condicao}'",
                                violacao.detalhes, violacao.regra)
 
-    # ENQUANTO, que vira um while do Python
+    # transforma o ENQUANTO em um while, que repete os comandos enquanto a condicao for verdadeira
     def p_cmd_enquanto(self, p):
         "cmd : ENQUANTO expr FACA cmds FIM"
         self.verifica_condicao_comando(p[2], "ENQUANTO")
         p[0] = [f"while {self.monta_codigo_condicao(p[2])}:"] + indenta_linhas(p[4])
 
-    # SE sem SENAO, que vira um if do Python
+    # traduz o SE sem SENAO para um if simples do Python
     def p_cmd_se(self, p):
         "cmd : SE expr ENTAO cmds FIM"
         self.verifica_condicao_comando(p[2], "SE")
         p[0] = [f"if {self.monta_codigo_condicao(p[2])}:"] + indenta_linhas(p[4])
 
-    # SE com SENAO, que vira um if com else
+    # gera um if com else a partir do SE com SENAO, criando os dois caminhos possiveis
     def p_cmd_se_senao(self, p):
         "cmd : SE expr ENTAO cmds SENAO cmds FIM"
         self.verifica_condicao_comando(p[2], "SE")
         p[0] = ([f"if {self.monta_codigo_condicao(p[2])}:"] + indenta_linhas(p[4])
                 + ["else:"] + indenta_linhas(p[6]))
 
-    # FACA ... VEZES, que vira um for, sendo que a quantidade é um fator para FACA y = x - 3 VEZES não ter duas leituras
+    # monta um for a partir do FACA ... VEZES, sendo que a quantidade e um fator
+    # para que o FACA y = x - 3 VEZES tenha apenas uma leitura possivel
     def p_cmd_faca_vezes(self, p):
         "cmd : FACA cmds fator VEZES"
         quantidade = p[3]
@@ -273,7 +283,8 @@ class CompiladorProvol:
     ### Expressões, da menor para a maior precedência ###
     ### OU, E, NAO, comparação, + e -, * e /, menos unário e o fator ###
 
-    # Confere uma operação com dois operandos e monta a Expressao do resultado
+    # analisa se os dois lados de uma operacao possuem tipos compativeis e monta o resultado,
+    # guardando o erro quando os tipos nao combinam
     def verifica_operacao_binaria(self, p, regra, codigo):
         esquerda, operador, direita = p[1], p[2], p[3]
         tipo = regra(operador, esquerda.tipo, direita.tipo)
@@ -284,19 +295,19 @@ class CompiladorProvol:
             tipo = regras_de_tipo.ERRO
         return Expressao(tipo, codigo, esquerda.inicio, direita.fim)
 
-    # Operador OU, que vira o or do Python
+    # troca o OU pelo or do Python, que e verdadeiro quando um dos lados e verdadeiro
     def p_expr_ou(self, p):
         "expr : expr OU conj"
         codigo = f"{self.monta_codigo_condicao(p[1])} or {self.monta_codigo_condicao(p[3])}"
         p[0] = self.verifica_operacao_binaria(p, regras_de_tipo.verifica_operador_logico, codigo)
 
-    # Operador E, que vira o and do Python
+    # substitui o E pelo and do Python, que so e verdadeiro quando os dois lados sao verdadeiros
     def p_conj_e(self, p):
         "conj : conj E neg"
         codigo = f"{self.monta_codigo_condicao(p[1])} and {self.monta_codigo_condicao(p[3])}"
         p[0] = self.verifica_operacao_binaria(p, regras_de_tipo.verifica_operador_logico, codigo)
 
-    # Operador NAO, que vira o not do Python
+    # muda o NAO para o not do Python, que inverte o resultado da condicao
     def p_neg_nao(self, p):
         "neg : NAO neg"
         expressao, inicio = p[2], p.lexpos(1)
@@ -308,13 +319,14 @@ class CompiladorProvol:
             tipo = regras_de_tipo.ERRO
         p[0] = Expressao(tipo, f"not {self.monta_codigo_condicao(expressao)}", inicio, expressao.fim)
 
-    # Comparação entre duas somas, que não é recursiva e por isso não aceita 1 < x < 10
+    # compara duas contas uma unica vez, e por isso
+    # nao permite escrever algo como 1 < x < 10
     def p_rel(self, p):
         "rel : soma op_rel soma"
         codigo = f"{p[1].codigo} {p[2]} {p[3].codigo}"
         p[0] = self.verifica_operacao_binaria(p, regras_de_tipo.verifica_comparacao, codigo)
 
-    # Os seis operadores de comparação
+    # lista os seis operadores de comparacao, que sao ==, !=, <, <=, > e >=
     def p_op_rel(self, p):
         """op_rel : IGUAL
                   | DIFERENTE
@@ -324,20 +336,22 @@ class CompiladorProvol:
                   | MAIOR_IGUAL"""
         p[0] = p[1]
 
-    # Soma e subtração, com recursão à esquerda para 10 - 3 - 2 dar 5
+    # cuida da soma e da subtracao, lidas da esquerda para a direita
+    # para que 10 - 3 - 2 resulte corretamente em 5
     def p_soma(self, p):
         """soma : soma MAIS termo
                 | soma MENOS termo"""
         codigo = f"{p[1].codigo} {p[2]} {p[3].codigo}"
         p[0] = self.verifica_operacao_binaria(p, regras_de_tipo.verifica_aritmetica, codigo)
 
-    # Multiplicação
+    # trata a multiplicacao, que se torna o * do Python
     def p_termo_vezes(self, p):
         "termo : termo VEZES_OP unario"
         codigo = f"{p[1].codigo} * {p[3].codigo}"
         p[0] = self.verifica_operacao_binaria(p, regras_de_tipo.verifica_aritmetica, codigo)
 
-    # Divisão, que entre dois inteiros corta as casas decimais e que recusa a divisão pela constante zero
+    # processa a divisao, que entre dois inteiros descarta as casas decimais
+    # e nao permite dividir por um zero escrito diretamente no programa
     def p_termo_divide(self, p):
         "termo : termo DIVIDE unario"
         esquerda, direita = p[1], p[3]
@@ -353,7 +367,7 @@ class CompiladorProvol:
             codigo = f"{esquerda.codigo} / {direita.codigo}"
         p[0] = self.verifica_operacao_binaria(p, regras_de_tipo.verifica_aritmetica, codigo)
 
-    # Menos na frente de um valor
+    # identifica o sinal de menos na frente de um valor, como no -x
     def p_unario_menos(self, p):
         "unario : MENOS unario"
         expressao, inicio = p[2], p.lexpos(1)
@@ -365,7 +379,7 @@ class CompiladorProvol:
             tipo = regras_de_tipo.ERRO
         p[0] = Expressao(tipo, f"-{expressao.codigo}", inicio, expressao.fim)
 
-    # Regras que só repassam o valor de um nível para o nível de cima
+    # regras que apenas passam o valor de um nivel para o nivel de cima
     def p_repasse(self, p):
         """expr : conj
            conj : neg
@@ -376,35 +390,35 @@ class CompiladorProvol:
            unario : fator"""
         p[0] = p[1]
 
-    # Número inteiro escrito no programa
+    # captura um numero inteiro escrito diretamente no programa, como o 5
     def p_fator_inteiro(self, p):
         "fator : NUM_INTEIRO"
         p[0] = Expressao(regras_de_tipo.INTEIRO, str(p[1]), p.lexpos(1), self.calcula_fim_token(p, 1))
 
-    # Número float escrito no programa
+    # captura um numero com ponto escrito diretamente no programa, como o 2.5
     def p_fator_float(self, p):
         "fator : NUM_FLOAT"
         p[0] = Expressao(regras_de_tipo.FLOAT, str(p[1]), p.lexpos(1), self.calcula_fim_token(p, 1))
 
-    # Texto escrito no programa, em que o repr coloca as aspas do Python
+    # recebe um texto entre aspas, sendo que o repr coloca as aspas no Python
     def p_fator_texto(self, p):
         "fator : TEXTO"
         p[0] = Expressao(regras_de_tipo.STRING, repr(p[1]), p.lexpos(1), self.calcula_fim_token(p, 1))
 
-    # Nome de variável, que pega o tipo na tabela de símbolos
+    # busca na tabela de simbolos o tipo da variavel que aparece na expressao
     def p_fator_id(self, p):
         "fator : ID"
         simbolo = self.busca_variavel(p[1], p.lexpos(1))
         tipo = simbolo.tipo if simbolo else regras_de_tipo.ERRO
         p[0] = Expressao(tipo, p[1], p.lexpos(1), self.calcula_fim_token(p, 1))
 
-    # Expressão entre parênteses, que mantém os parênteses no Python
+    # mantem no Python os parenteses que envolvem uma expressao
     def p_fator_parenteses(self, p):
         "fator : ABRE_PAR expr FECHA_PAR"
         expressao = p[2]
         p[0] = Expressao(expressao.tipo, f"({expressao.codigo})", p.lexpos(1), self.calcula_fim_token(p, 3))
 
-    # Conversão explícita como inteiro(x), float(x) ou string(x)
+    # reconhece as conversoes inteiro(x), float(x) e string(x)
     def p_fator_conversao(self, p):
         "fator : TIPO ABRE_PAR expr FECHA_PAR"
         alvo, expressao, inicio, fim = p[1], p[3], p.lexpos(1), self.calcula_fim_token(p, 4)
@@ -417,7 +431,8 @@ class CompiladorProvol:
 
     ### Erros de sintaxe ###
 
-    # Chamado pelo PLY quando o programa não segue a gramática, e para a compilação na hora
+    # funcao chamada pelo PLY quando o programa nao segue a gramatica,
+    # interrompendo a compilacao imediatamente com o erro sintatico
     def p_error(self, token):
         if token is None:
             linha = self.texto.rstrip().count("\n") + 1
@@ -431,14 +446,16 @@ class CompiladorProvol:
 
     ### Compila e monta o arquivo Python ###
 
-    # Analisa o programa inteiro e, se não houver erro de tipo, monta o Python
+    # analisa o programa inteiro e, quando nao encontra nenhum erro de tipo, monta o Python,
+    # e caso contrario mostra todos os erros que foram guardados
     def compilar(self, nome_arquivo):
         corpo = self.parser.parse(self.texto, lexer=self.lexer)
         if self.erros:
             raise ErrosDeCompilacao(self.erros)
         return self.monta_arquivo_python(corpo, nome_arquivo)
 
-    # Monta o arquivo Python final, que lê as entradas, roda os comandos e mostra as saídas
+    # escreve o arquivo Python final, que le as entradas,
+    # executa os comandos e mostra as saidas no final
     def monta_arquivo_python(self, corpo, nome_arquivo):
         nomes_entrada = " ".join(simbolo.nome for simbolo in self.entradas)
         linhas = [f"# Gerado pelo compilador Provol-One a partir de {nome_arquivo}",
@@ -461,6 +478,6 @@ class CompiladorProvol:
         return f"{texto_python}\n"
 
 
-# Função usada pelo provolc.py para compilar um texto de uma vez
+# funcao usada pelo provolc.py para compilar um texto de uma unica vez
 def compilar(texto, nome_arquivo="programa.pv"):
     return CompiladorProvol(texto).compilar(nome_arquivo)

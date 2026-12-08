@@ -1,37 +1,37 @@
 from collections import namedtuple
 
-# Código das regras de tipo, em que cada função recebe os tipos envolvidos e diz se a operação é permitida
-# Quando a regra permite, a função devolve o tipo do resultado, e quando não permite, devolve uma Violacao com os detalhes e a regra quebrada
-
-
-# Os três tipos da linguagem e os dois tipos internos, sendo que o logico é o resultado de uma comparação e o erro marca uma expressão que já deu problema
+# os tres tipos da linguagem e os dois tipos internos, sendo que o logico e o resultado
+# de uma comparacao e o erro marca uma expressao que ja deu problema
 INTEIRO = "inteiro"
 FLOAT = "float"
 STRING = "string"
 LOGICO = "logico"
 ERRO = "erro"
 
-# Os tipos que representam números
+# tipos que representam numeros
 NUMERICOS = (INTEIRO, FLOAT)
 
-# Valor inicial de cada tipo, usado nas variáveis de SAIDA e VARIAVEIS e também no ZERA, que por isso aceita os três tipos
+# valor inicial de cada tipo, usado nas variaveis de SAIDA e VARIAVEIS
+# e tambem no ZERA, que por isso aceita os tres tipos
 VALOR_INICIAL = {INTEIRO: "0", FLOAT: "0.0", STRING: "''"}
 
-# Formato da resposta quando uma regra é quebrada, com as linhas de detalhe e a regra violada
+# formato da resposta quando uma regra e quebrada, com os detalhes e a regra violada
 Violacao = namedtuple("Violacao", "detalhes regra")
 
-# Regra usada sempre que alguém tenta usar o resultado de uma comparação fora de uma condição
+# texto da regra usada sempre que alguem tenta usar uma comparacao fora de uma condicao
 REGRA_LOGICO = "o resultado de uma comparacao so pode ser usado como condicao (SE, ENQUANTO, E, OU, NAO)"
 
 
-# Mostra o nome do tipo do jeito que ele aparece nas mensagens de erro
+# devolve o nome do tipo do jeito que aparece na mensagem de erro,
+# explicando o logico, ja que o programador nao conhece esse tipo
 def exibe_nome_tipo(tipo):
     if tipo == LOGICO:
         return "logico (resultado de comparacao)"
     return tipo
 
 
-# Regra das contas com + - * /, em que inteiro com inteiro dá inteiro, qualquer float deixa o resultado float e duas strings podem ser somadas
+# confere as contas com + - * /, em que inteiro com inteiro da inteiro, 
+# qualquer float deixa o resultado float e duas strings podem ser somadas
 def verifica_aritmetica(operador, esquerda, direita):
     if ERRO in (esquerda, direita):
         return ERRO
@@ -54,7 +54,8 @@ def verifica_aritmetica(operador, esquerda, direita):
                     f"o operador '{operador}' nao e definido para string")
 
 
-# Regra do menos na frente de um valor, que só vale para números
+# analisa o menos na frente de um valor,
+# que so pode ser usado em numeros
 def verifica_menos_unario(tipo):
     if tipo == ERRO:
         return ERRO
@@ -67,7 +68,8 @@ def verifica_menos_unario(tipo):
     return Violacao([f"Operando: {exibe_nome_tipo(tipo)}", "Esperado: inteiro ou float"], regra)
 
 
-# Regra das comparações, em que números se comparam entre si e strings só podem usar == e !=
+# valida as comparacoes, em que os numeros
+# se comparam entre si e as strings so podem usar == e !=
 def verifica_comparacao(operador, esquerda, direita):
     if ERRO in (esquerda, direita):
         return ERRO
@@ -86,14 +88,16 @@ def verifica_comparacao(operador, esquerda, direita):
                     f"nao e possivel comparar string com {numero}")
 
 
-# Explica por que float e string não podem ser usados como condição
+# realiza a devolucao do motivo de float e string
+# nao poderem ser usados como condicao
 def explica_condicao_invalida(tipo):
     if tipo == FLOAT:
         return "float nao e aceito como condicao, pois testar igualdade com zero em ponto flutuante e impreciso; use uma comparacao, ex.: x > 0.0"
     return 'string nao e aceita como condicao; use uma comparacao, ex.: s != ""'
 
 
-# Regra do E, do OU e do NAO, em que cada operando precisa ser uma comparação ou um inteiro
+# verifica o E, o OU e o NAO, em que cada
+# operando precisa ser uma comparacao ou um inteiro
 def verifica_operador_logico(operador, *operandos):
     if ERRO in operandos:
         return ERRO
@@ -111,7 +115,8 @@ def verifica_operador_logico(operador, *operandos):
     return LOGICO
 
 
-# Regra das conversões inteiro(), float() e string(), sendo que um texto não pode virar número
+# funcao que confere a conversao de inteiro(), float() e string(),
+# sendo que um texto nao pode virar numero
 def verifica_conversao(alvo, tipo):
     if tipo == ERRO:
         return ERRO
@@ -124,7 +129,8 @@ def verifica_conversao(alvo, tipo):
     return alvo
 
 
-# Regra da condição do SE e do ENQUANTO, que aceita comparação ou inteiro, sendo o inteiro verdadeiro quando é diferente de zero
+# analisa a condicao do SE e do ENQUANTO, que aceita
+# comparacao ou inteiro, sendo o inteiro verdadeiro quando e diferente de zero
 def verifica_condicao(tipo):
     if tipo in (LOGICO, INTEIRO, ERRO):
         return None
@@ -133,7 +139,8 @@ def verifica_condicao(tipo):
                     explica_condicao_invalida(tipo))
 
 
-# Regra da atribuição, que devolve ok, devolve promove quando o inteiro vira float ou devolve uma Violacao
+# faz um check se a expressao pode ser guardada na variavel
+# e devolve ok, promove quando o inteiro vira float, ou uma Violacao quando nao pode
 def verifica_atribuicao(destino, origem):
     if origem == ERRO or destino == origem:
         return "ok"
@@ -148,7 +155,7 @@ def verifica_atribuicao(destino, origem):
     return Violacao([], f"atribuicao de {origem} para {destino} nao permitida")
 
 
-# Regra do INC, que só soma 1 em variáveis numéricas
+# funcao verifica_inc que confere o INC, que so pode somar 1 em variaveis numericas
 def verifica_inc(tipo):
     if tipo in NUMERICOS:
         return None
@@ -156,7 +163,8 @@ def verifica_inc(tipo):
                     "INC so pode ser aplicado a variaveis numericas")
 
 
-# Regra da quantidade do FACA ... VEZES, que precisa ser um número inteiro
+# faz a contagem da quantidade do FACA ... VEZES,
+# que precisa ser um numero inteiro
 def verifica_repeticao(tipo):
     if tipo in (INTEIRO, ERRO):
         return None
