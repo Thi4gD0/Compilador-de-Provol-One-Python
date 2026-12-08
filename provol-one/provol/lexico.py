@@ -1,8 +1,9 @@
+
 import ply.lex as lex
+
 from .erro import Diagnostico
 
 # Código do analisador léxico, que transforma o texto do programa em tokens com a ajuda do ply.lex
-
 
 # Dicionário com as palavras reservadas da linguagem e o tipo de token de cada uma, diferenciando letras maiúsculas e minúsculas
 PALAVRAS_RESERVADAS = {
@@ -42,7 +43,6 @@ t_VIRGULA = r","
 
 # Espaços e tabulações que são simplesmente ignorados entre um token e outro
 t_ignore = " \t\r"
-
 
 # Nas funções abaixo, o t.fim guarda onde cada token termina, para as mensagens de erro mostrarem o trecho exato
 
@@ -92,20 +92,20 @@ def t_nova_linha(t):
 
 
 # Calcula a coluna de uma posição do texto, começando a contar pelo número 1
-def coluna(texto, posicao):
+def calcula_coluna(texto, posicao):
     inicio_da_linha = texto.rfind("\n", 0, posicao) + 1
     return posicao - inicio_da_linha + 1
 
 
 # Chamado quando aparece um caractere que nenhuma regra reconhece, gerando a mensagem de erro léxico
 def t_error(t):
-    col = coluna(t.lexer.lexdata, t.lexpos)
+    numero_coluna = calcula_coluna(t.lexer.lexdata, t.lexpos)
     if t.value[0] == '"':
-        raise Diagnostico(t.lexer.lineno, col,
+        raise Diagnostico(t.lexer.lineno, numero_coluna,
                           "erro lexico: string nao fechada (faltam as aspas finais na mesma linha)")
-    raise Diagnostico(t.lexer.lineno, col, f"erro lexico: caractere ilegal '{t.value[0]}'")
+    raise Diagnostico(t.lexer.lineno, numero_coluna, f"erro lexico: caractere ilegal '{t.value[0]}'")
 
 
 # Cria o analisador léxico a partir de todas as regras deste arquivo
-def criar_lexer():
+def cria_lexer():
     return lex.lex()
